@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bebahapahapa
+      POSTGRES_PASSWORD: bebahapahapa
+      POSTGRES_DB: bebahapahapa
+    ports:
+      - "5433:5432"
+    volumes:
+      # Persist cluster data across container removal (`docker compose down`).
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bebahapahapa -d bebahapahapa"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      # Lets Prometheus scrape /metrics from the API when you run it on the host (make dev / IDE).
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  postgres_data:

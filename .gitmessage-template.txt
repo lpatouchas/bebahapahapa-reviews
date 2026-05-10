@@ -1,0 +1,17 @@
+# <type>(<scope>): <short imperative summary>
+#
+# Why:
+# - <business or technical motivation>
+# - <problem being solved>
+#
+# What:
+# - <primary change 1>
+# - <primary change 2>
+# - <primary change 3>
+#
+# Validation:
+# - <command and result>
+# - <additional verification>
+#
+# Notes:
+# - <follow-up, trade-off, or migration note>

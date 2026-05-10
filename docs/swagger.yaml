@@ -1,0 +1,763 @@
+basePath: /
+definitions:
+  dto.ExternalRefRequest:
+    properties:
+      external_id:
+        type: string
+      provider:
+        type: string
+    required:
+    - external_id
+    - provider
+    type: object
+  dto.ExternalRefResponse:
+    properties:
+      external_id:
+        type: string
+      provider:
+        type: string
+    type: object
+  dto.FieldError:
+    properties:
+      field:
+        type: string
+      message:
+        type: string
+    type: object
+  dto.MediaAttributesRequest:
+    properties:
+      year:
+        type: integer
+    type: object
+  dto.PlaceAttributesRequest:
+    properties:
+      address:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+    type: object
+  dto.ReviewResponse:
+    properties:
+      comment:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      rating:
+        type: number
+      subject:
+        $ref: '#/definitions/dto.SubjectResponse'
+      subject_id:
+        type: string
+      subject_reviews_total:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.SubjectRequest:
+    properties:
+      category:
+        maxLength: 256
+        type: string
+      display_name:
+        maxLength: 512
+        type: string
+      external_ref:
+        $ref: '#/definitions/dto.ExternalRefRequest'
+      media:
+        $ref: '#/definitions/dto.MediaAttributesRequest'
+      place:
+        $ref: '#/definitions/dto.PlaceAttributesRequest'
+      type:
+        type: string
+    required:
+    - display_name
+    - type
+    type: object
+  dto.SubjectResponse:
+    properties:
+      attributes:
+        additionalProperties: {}
+        type: object
+      category:
+        type: string
+      created_at:
+        type: string
+      display_name:
+        type: string
+      external_ref:
+        $ref: '#/definitions/dto.ExternalRefResponse'
+      id:
+        type: string
+      provider_url:
+        type: string
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.UserPublic:
+    properties:
+      display_name:
+        type: string
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  dto.UserResponse:
+    properties:
+      display_name:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  httpserver.CreateReviewRequest:
+    properties:
+      comment:
+        maxLength: 10000
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      rating:
+        maximum: 5
+        minimum: 0
+        type: number
+      subject:
+        $ref: '#/definitions/dto.SubjectRequest'
+    required:
+    - comment
+    - subject
+    type: object
+  httpserver.ErrorResponse:
+    properties:
+      code:
+        type: string
+      details:
+        items:
+          $ref: '#/definitions/dto.FieldError'
+        type: array
+      message:
+        type: string
+    type: object
+  httpserver.HealthResponse:
+    properties:
+      status:
+        type: string
+    type: object
+  httpserver.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  httpserver.LoginResponse:
+    properties:
+      access_token:
+        type: string
+      expires_at:
+        type: string
+      user:
+        $ref: '#/definitions/dto.UserPublic'
+    type: object
+  httpserver.PaginatedReviewResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.ReviewResponse'
+        type: array
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  httpserver.PaginatedUserResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.UserResponse'
+        type: array
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  httpserver.ReviewResponse:
+    properties:
+      comment:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      rating:
+        type: number
+      subject:
+        $ref: '#/definitions/dto.SubjectResponse'
+      subject_id:
+        type: string
+      subject_reviews_total:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  httpserver.SignupRequest:
+    properties:
+      display_name:
+        maxLength: 128
+        minLength: 1
+        type: string
+      email:
+        maxLength: 320
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+      username:
+        maxLength: 64
+        minLength: 2
+        type: string
+    required:
+    - display_name
+    - email
+    - password
+    - username
+    type: object
+  httpserver.SignupResponse:
+    properties:
+      display_name:
+        type: string
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  httpserver.UpdateReviewRequest:
+    properties:
+      comment:
+        maxLength: 10000
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      rating:
+        maximum: 5
+        minimum: 0
+        type: number
+      subject:
+        $ref: '#/definitions/dto.SubjectRequest'
+    required:
+    - comment
+    - subject
+    type: object
+  httpserver.UserResponse:
+    properties:
+      display_name:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Private review platform API (auth, reviews, users).
+  title: Bebahapahapa Reviews API
+  version: "1.0"
+paths:
+  /api/v1/reviews:
+    get:
+      description: Returns a paginated list of reviews. Optionally filter by category,
+        or list by subject_id.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: per_page
+        type: integer
+      - description: Review category filter
+        in: query
+        name: category
+        type: string
+      - description: Filter to reviews for this subject (UUID)
+        in: query
+        name: subject_id
+        type: string
+      - description: Exclude a review id from the subject-scoped list (UUID)
+        in: query
+        name: exclude_review_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.PaginatedReviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List reviews
+      tags:
+      - reviews
+    post:
+      consumes:
+      - application/json
+      description: Creates a new review with an embedded subject payload.
+      parameters:
+      - description: Review payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpserver.CreateReviewRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpserver.ReviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create review
+      tags:
+      - reviews
+  /api/v1/reviews/{id}:
+    delete:
+      description: Deletes a review by id.
+      parameters:
+      - description: Review ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete review
+      tags:
+      - reviews
+    get:
+      description: Returns a review by its id.
+      parameters:
+      - description: Review ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.ReviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get review
+      tags:
+      - reviews
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing review.
+      parameters:
+      - description: Review ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated review payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpserver.UpdateReviewRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.ReviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update review
+      tags:
+      - reviews
+  /api/v1/users:
+    get:
+      description: Returns a paginated list of users.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.PaginatedUserResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List users
+      tags:
+      - users
+  /api/v1/users/{id}:
+    get:
+      description: Returns a single user by id.
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user
+      tags:
+      - users
+  /api/v1/users/{id}/reviews:
+    get:
+      description: Returns a paginated list of reviews authored by the user.
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.PaginatedReviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List reviews by user
+      tags:
+      - reviews
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates credentials and returns a JWT access token.
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpserver.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      summary: Log in
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      description: Ends the current authenticated session.
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Log out
+      tags:
+      - auth
+  /auth/signup:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user account and returns basic user information.
+      parameters:
+      - description: Signup payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpserver.SignupRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpserver.SignupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpserver.ErrorResponse'
+      summary: Sign up
+      tags:
+      - auth
+  /healthz:
+    get:
+      description: Returns ok when the API process is alive.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.HealthResponse'
+      summary: Liveness probe
+      tags:
+      - health
+  /readyz:
+    get:
+      description: Returns ready when dependencies are available.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpserver.HealthResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/httpserver.HealthResponse'
+      summary: Readiness probe
+      tags:
+      - health
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

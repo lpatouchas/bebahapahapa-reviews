@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * Palette: Turquoise + White. Light is the default theme; .dark applied on
+   * <html> swaps the accent role (pale turquoise tint <-> near-white pop) so
+   * the same components stay legible in both modes.
+   */
+  :root {
+    --background: 200 30% 98%;
+    --foreground: 222 35% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 35% 14%;
+    --muted: 200 22% 94%;
+    --muted-foreground: 215 16% 42%;
+    --primary: 174 78% 36%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 174 50% 92%;
+    --accent-foreground: 174 80% 22%;
+    --destructive: 0 78% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 20% 88%;
+    --input: 215 20% 88%;
+    --ring: 174 78% 36%;
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 222 50% 7%;
+    --foreground: 200 25% 96%;
+    --card: 222 42% 11%;
+    --card-foreground: 200 25% 96%;
+    --muted: 222 28% 18%;
+    --muted-foreground: 210 18% 72%;
+    --primary: 174 80% 56%;
+    --primary-foreground: 222 50% 7%;
+    --accent: 0 0% 98%;
+    --accent-foreground: 222 50% 7%;
+    --destructive: 0 80% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 25% 22%;
+    --input: 222 25% 22%;
+    --ring: 174 80% 56%;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background-image: theme("backgroundImage.playful-gradient");
+    background-attachment: fixed;
+  }
+
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.4);
+  }
+}
+
+@layer components {
+  .location-picker-autocomplete-host {
+    display: block;
+  }
+
+  .location-picker-autocomplete-host gmp-place-autocomplete,
+  .location-picker-autocomplete {
+    width: 100%;
+  }
+}

@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: bebahapahapa-api
+    metrics_path: /metrics
+    static_configs:
+      # API runs on the host (make run); scrape via Docker Desktop / Linux host gateway.
+      - targets: ["host.docker.internal:8080"]
